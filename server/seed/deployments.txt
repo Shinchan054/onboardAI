@@ -1,0 +1,17 @@
+Maya: Hey Tom, welcome to the team! Since you asked about deployments in standup, let me walk you through it.
+Tom: Thanks Maya, yeah I'm still fuzzy on how code actually gets to production here.
+Maya: So everything starts with a PR into main. Once it's approved and merged, GitHub Actions kicks off the CI pipeline automatically.
+Tom: What does the pipeline actually do?
+Maya: Three stages. First it runs the test suite — unit tests and integration tests, takes about four minutes. Then it builds a Docker image tagged with the commit SHA and pushes it to our ECR registry. Last stage updates the image tag in the deployments repo.
+Tom: And then it's live?
+Maya: On staging, yes. ArgoCD watches the deployments repo and syncs staging automatically within a couple of minutes of the merge. Production is different — it needs a manual approval.
+Tom: Who approves production deploys?
+Maya: Anyone on the platform team or the current on-call engineer. The approval happens in the #deploys Slack channel — the deploy bot posts a message with an Approve button. Click it and ArgoCD syncs production.
+Tom: How long does the whole thing take, merge to production?
+Maya: About eight minutes to staging. Production is basically instant once someone clicks approve. We usually batch production approvals around 11am and 4pm unless it's urgent.
+Tom: What happens if a deploy breaks something?
+Maya: Rollback is one click in ArgoCD — open the app, pick the previous revision, hit sync. Takes under a minute. The big exception is database migrations. If a migration went out with the bad deploy, do NOT roll back on your own — ping #platform immediately and they'll walk through it with you. Rolling back code that depends on a reverted migration can corrupt data.
+Tom: Got it. Is there a deploy freeze policy?
+Maya: Fridays after 2pm we don't deploy to production unless it's a critical fix, and there's a freeze calendar in Confluence for release windows around big launches. Staging is always open though.
+Tom: Super helpful, thanks!
+Maya: No problem. The full runbook is pinned in #deploys if you need it later.

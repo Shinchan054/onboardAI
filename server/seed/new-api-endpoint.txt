@@ -1,0 +1,17 @@
+Priya: Hey Sam, you wanted to pair on adding your first API endpoint? I have 20 minutes now.
+Sam: Perfect timing. I need to add an endpoint that returns a customer's billing history.
+Priya: Okay, so our backend is the api-server repo, Express with TypeScript. All routes live under src/routes, one file per resource. Billing stuff would go in src/routes/billing.ts.
+Sam: Do I just add a handler function there?
+Priya: Almost. Three pieces. First, define the route handler in the routes file. Second, add the request and response types in src/types — we keep all API types centralized there so the frontend can import them from the shared package. Third, register the route in src/routes/index.ts — there's a registerRoutes function, just follow the pattern of the existing entries.
+Sam: What about validation?
+Priya: We use zod schemas. Define the schema next to your types and call validateRequest middleware with it — look at src/routes/orders.ts for a good example, the GET /orders/:id endpoint does exactly this pattern.
+Sam: Auth?
+Priya: Any endpoint under /api/v1 automatically goes through the auth middleware, you don't need to do anything. If your endpoint needs a specific permission, add requirePermission('billing:read') after the auth middleware in your route definition.
+Sam: How do I test it?
+Priya: Two levels. Unit tests next to the route file — billing.test.ts — using the supertest harness, mock the database with the helpers in src/test-utils. And there's a Postman collection in the repo root that QA uses; add your endpoint there too or QA will chase you.
+Sam: And database access?
+Priya: Through the repository layer in src/repositories, never raw queries in route handlers. If the query you need doesn't exist, add a method to BillingRepository. We use Prisma underneath.
+Sam: What's the review process for this?
+Priya: Open a PR, it needs one approval from someone on the backend guild — the CODEOWNERS file routes it automatically. CI has to be green. For a new endpoint, also drop a note in #api-changes so the mobile team knows the contract is changing.
+Sam: Awesome. I think I have everything I need.
+Priya: Ping me when the PR is up, happy to review it.

@@ -1,0 +1,17 @@
+{
+  "name": "onboarding-copilot",
+  "version": "1.0.0",
+  "description": "AI onboarding copilot prototype — monolith-modular (server + client)",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -n server,client -c green,cyan \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "setup": "npm install --prefix server && npm install --prefix client",
+    "db:migrate": "npm run db:migrate --prefix server",
+    "db:check": "npm run db:check --prefix server",
+    "seed": "npm run seed --prefix server",
+    "cache:build": "npm run cache:build --prefix server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

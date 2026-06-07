@@ -1,0 +1,16 @@
+Dana: Morning Alex! I'm your onboarding buddy for the week. Let's get your access sorted before anything else.
+Alex: Great. I got my laptop yesterday but I can't get into much yet.
+Dana: Standard first-day situation. Here's the checklist. First, Okta — that's our SSO for everything. IT should have sent you an activation email. Once you're in Okta you get Gmail, Slack, Notion, and Jira automatically.
+Alex: Done that one already.
+Dana: Nice. Next is GitHub. Post your GitHub username in #it-requests and tag the @infra group — they'll add you to the engineering org. You need to enable 2FA first or the invite bounces.
+Alex: What about AWS access?
+Dana: AWS goes through Okta too, but you need to be added to the right permission set. Ask your team lead — for the backend team that's the "backend-dev" role, which gives you read access to staging resources and the logs. Nobody gets production AWS access in their first month; that requires the production-access training in Confluence.
+Alex: How do I get the codebase running locally?
+Dana: Clone the main repo and run make bootstrap — it installs the toolchain, Docker containers for Postgres and Redis, and seeds a local database. The README walks through it. Budget about an hour the first time. If make bootstrap fails on the Docker step, the fix for Apple Silicon machines is pinned in #dev-environment.
+Alex: VPN?
+Dana: Only needed for the staging database and the internal admin panel. Request it in the IT portal under "Tailscale access" — approval is usually same-day.
+Alex: Anything else I should request now rather than later?
+Dana: Three things people always forget. PagerDuty — ask your lead to add you to the team's schedule as an observer first. Datadog — request a seat in #it-requests, you'll need it for debugging anything. And 1Password — the team vault has the shared credentials for third-party sandboxes, your lead owns the vault invites.
+Alex: That's a lot of moving parts.
+Dana: It is, but it's all in the onboarding checklist in Notion under Engineering > Onboarding. Work through it top to bottom and you'll be fully set up by Thursday. And book a coffee with your team this week — half of onboarding is just knowing who to ask.
+Alex: Will do. Thanks Dana!

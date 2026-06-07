@@ -1,0 +1,17 @@
+Ravi: Quick onboarding session on incidents, since you're joining the on-call rotation next month. Ready?
+Jess: Yes — slightly nervous about this one honestly.
+Ravi: Everyone is at first. So, incidents start in one of two ways: a PagerDuty alert fires, or someone reports something in #incidents. Either way, the first responder becomes the incident commander by default until someone takes it over.
+Jess: What does the incident commander actually do?
+Ravi: Coordinate, not fix. Your job is to keep the timeline in the incident channel, pull in the right people, and make the severity call. The bot creates a dedicated channel like #inc-2024-031 when you type /incident new.
+Jess: How do severities work?
+Ravi: Sev1 is customer-facing outage or data loss — page the team lead immediately, no matter the hour, and updates to the status page every 30 minutes. Sev2 is degraded service with a workaround — handle it within business hours escalation. Sev3 is minor, just track it in the channel and fix within a week.
+Jess: Who updates the status page?
+Ravi: Incident commander or whoever they delegate it to. It's statuspage.io, the login is in the 1Password incident vault. Customers genuinely read it, so write plainly — what's broken, what we're doing, when the next update comes.
+Jess: What happens after the incident is resolved?
+Ravi: Postmortem within five working days for Sev1 and Sev2. There's a template in Notion — timeline, root cause, contributing factors, action items. Blameless, always. The review meeting is Thursdays at 2pm, and action items get tracked in Jira with the incident label.
+Jess: Do we ever do anything for Sev3s?
+Ravi: Just a short writeup in the channel and a Jira ticket if it needs a fix. No meeting.
+Jess: And if I'm on call and genuinely stuck at 3am?
+Ravi: Escalate without hesitation — page the secondary, then the team lead. The rule here is nobody debugs alone at 3am. Escalating early is praised, sitting on a Sev1 for an hour is not.
+Jess: That actually makes me feel better about the rotation.
+Ravi: You'll shadow me for two cycles before you're primary anyway. The full runbook is in Notion under Engineering > Incident Response.

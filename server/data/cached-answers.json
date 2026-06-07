@@ -1,0 +1,157 @@
+{
+  "how do deployments work": {
+    "question": "How do deployments work?",
+    "answer": "Deployments start with a PR into `main`. Once it's approved and merged, GitHub Actions automatically kicks off a CI pipeline with three stages: (1) running the test suite (unit and integration tests, ~4 minutes), (2) building a Docker image tagged with the commit SHA and pushing it to ECR, and (3) updating the image tag in the deployments repo (Source 1).\n\nArgoCD then watches the deployments repo and automatically syncs to **staging** within a couple of minutes — about eight minutes total from merge. **Production** requires manual approval: anyone on the platform team or the current on-call engineer clicks the Approve button on the deploy bot's message in the #deploys Slack channel, and ArgoCD syncs production almost instantly. Production approvals are usually batched around 11am and 4pm unless urgent (Source 1).\n\nA couple of important notes: production deploys are frozen Fridays after 2pm (except critical fixes), and there's a freeze calendar in Confluence for big release windows. For rollbacks, it's one click in ArgoCD — but if a database migration went out with a bad deploy, do **not** roll back yourself; ping #platform immediately (Source 2).",
+    "confidence": 58,
+    "citations": [
+      {
+        "chunkId": "0f1185b6-23ea-4f4b-9904-b24f42196c96",
+        "conversationTitle": "How deployments work (Maya & Tom)",
+        "snippet": "Maya: Hey Tom, welcome to the team! Since you asked about deployments in standup, let me walk you through it.\nTom: Thanks Maya, yeah I'm still fuzzy on how code actually gets to production here.\nMaya: So everything starts with a PR into mai…",
+        "similarity": 0.58
+      },
+      {
+        "chunkId": "797856be-0f7e-4b7f-b8d8-bd7e9b070621",
+        "conversationTitle": "How deployments work (Maya & Tom)",
+        "snippet": "Tom: What happens if a deploy breaks something?\nMaya: Rollback is one click in ArgoCD — open the app, pick the previous revision, hit sync. Takes under a minute. The big exception is database migrations. If a migration went out with the bad…",
+        "similarity": 0.53
+      },
+      {
+        "chunkId": "6c426614-b128-4f45-92ef-93bec67bc072",
+        "conversationTitle": "Incident response process (Ravi & Jess)",
+        "snippet": "Ravi: Quick onboarding session on incidents, since you're joining the on-call rotation next month. Ready?\nJess: Yes — slightly nervous about this one honestly.\nRavi: Everyone is at first. So, incidents start in one of two ways: a PagerDuty …",
+        "similarity": 0.29
+      },
+      {
+        "chunkId": "52029980-9e8a-410e-b335-761cfa400e01",
+        "conversationTitle": "Incident response process (Ravi & Jess)",
+        "snippet": "Jess: What happens after the incident is resolved?\nRavi: Postmortem within five working days for Sev1 and Sev2. There's a template in Notion — timeline, root cause, contributing factors, action items. Blameless, always. The review meeting i…",
+        "similarity": 0.27
+      }
+    ]
+  },
+  "how do i add a new api endpoint": {
+    "question": "How do I add a new API endpoint?",
+    "answer": "Here's the full process for adding a new API endpoint (Sources 1 & 2):\n\n**1. Build the endpoint** — The backend is the api-server repo (Express + TypeScript). There are three core pieces:\n- Define the route handler in the relevant routes file under `src/routes` (one file per resource).\n- Add the request/response types in `src/types` — types are centralized there so the frontend can import them from the shared package.\n- Register the route in `src/routes/index.ts` via the `registerRoutes` function, following the existing pattern.\n\n**2. Validation** — Use a zod schema defined next to your types, and call the `validateRequest` middleware with it. See the `GET /orders/:id` endpoint in `src/routes/orders.ts` for a good example.\n\n**3. Auth** — Any endpoint under `/api/v1` automatically goes through the auth middleware. If you need a specific permission, add `requirePermission('...')` after the auth middleware in your route definition.\n\n**4. Database access** — Go through the repository layer in `src/repositories` (never raw queries in handlers). Add a method to the relevant repository if the query doesn't exist. Prisma is used underneath.\n\n**5. Testing** — Write unit tests next to the route file (e.g. `billing.test.ts`) using the supertest harness and mock the DB with helpers in `src/test-utils`. Also add your endpoint to the Postman collection in the repo root (QA uses it).\n\n**6. Review** — Open a PR; it needs one approval from the backend guild (auto-routed via CODEOWNERS) and CI must be green. For a new endpoint, also post a note in #api-changes so the mobile team knows the contract is changing.",
+    "confidence": 51,
+    "citations": [
+      {
+        "chunkId": "0ea8f6d2-2561-4a54-aae2-aeebb54a33d2",
+        "conversationTitle": "Adding a new API endpoint (Priya & Sam)",
+        "snippet": "Priya: Hey Sam, you wanted to pair on adding your first API endpoint? I have 20 minutes now.\nSam: Perfect timing. I need to add an endpoint that returns a customer's billing history.\nPriya: Okay, so our backend is the api-server repo, Expre…",
+        "similarity": 0.51
+      },
+      {
+        "chunkId": "e52b2afb-8a7e-48a2-8828-7ac94c974fe8",
+        "conversationTitle": "Adding a new API endpoint (Priya & Sam)",
+        "snippet": "Priya: Two levels. Unit tests next to the route file — billing.test.ts — using the supertest harness, mock the database with the helpers in src/test-utils. And there's a Postman collection in the repo root that QA uses; add your endpoint th…",
+        "similarity": 0.48
+      },
+      {
+        "chunkId": "569a1bf9-9cfe-4d81-961c-9b469f3d8f78",
+        "conversationTitle": "New joiner access & setup (Dana & Alex)",
+        "snippet": "Dana: Morning Alex! I'm your onboarding buddy for the week. Let's get your access sorted before anything else.\nAlex: Great. I got my laptop yesterday but I can't get into much yet.\nDana: Standard first-day situation. Here's the checklist. F…",
+        "similarity": 0.23
+      },
+      {
+        "chunkId": "bf2503b3-9be6-426e-9dfa-8e2898721b1c",
+        "conversationTitle": "New joiner access & setup (Dana & Alex)",
+        "snippet": "Alex: Anything else I should request now rather than later?\nDana: Three things people always forget. PagerDuty — ask your lead to add you to the team's schedule as an observer first. Datadog — request a seat in #it-requests, you'll need it …",
+        "similarity": 0.23
+      }
+    ]
+  },
+  "what access do i need to request as a new joiner": {
+    "question": "What access do I need to request as a new joiner?",
+    "answer": "As a new joiner, here's what you should request:\n\n1. **Okta (SSO)** — IT sends an activation email; this gives you Gmail, Slack, Notion, and Jira automatically (Source 1).\n2. **GitHub** — Enable 2FA first, then post your username in #it-requests and tag @infra to be added to the engineering org (Source 1).\n3. **AWS access** — Goes through Okta, but ask your team lead to add you to the right permission set (e.g., \"backend-dev\" for read access to staging and logs). No production access in your first month (Source 1).\n4. **VPN (Tailscale)** — Only needed for the staging database and internal admin panel; request it in the IT portal (Source 1).\n5. **PagerDuty** — Ask your lead to add you to the team's schedule as an observer (Source 2).\n6. **Datadog** — Request a seat in #it-requests for debugging (Source 2).\n7. **1Password** — Get your lead to invite you to the team vault for shared sandbox credentials (Source 2).\n\nEverything is also tracked in the onboarding checklist in Notion under Engineering > Onboarding — work through it top to bottom (Source 2).",
+    "confidence": 47,
+    "citations": [
+      {
+        "chunkId": "569a1bf9-9cfe-4d81-961c-9b469f3d8f78",
+        "conversationTitle": "New joiner access & setup (Dana & Alex)",
+        "snippet": "Dana: Morning Alex! I'm your onboarding buddy for the week. Let's get your access sorted before anything else.\nAlex: Great. I got my laptop yesterday but I can't get into much yet.\nDana: Standard first-day situation. Here's the checklist. F…",
+        "similarity": 0.47
+      },
+      {
+        "chunkId": "bf2503b3-9be6-426e-9dfa-8e2898721b1c",
+        "conversationTitle": "New joiner access & setup (Dana & Alex)",
+        "snippet": "Alex: Anything else I should request now rather than later?\nDana: Three things people always forget. PagerDuty — ask your lead to add you to the team's schedule as an observer first. Datadog — request a seat in #it-requests, you'll need it …",
+        "similarity": 0.38
+      },
+      {
+        "chunkId": "e52b2afb-8a7e-48a2-8828-7ac94c974fe8",
+        "conversationTitle": "Adding a new API endpoint (Priya & Sam)",
+        "snippet": "Priya: Two levels. Unit tests next to the route file — billing.test.ts — using the supertest harness, mock the database with the helpers in src/test-utils. And there's a Postman collection in the repo root that QA uses; add your endpoint th…",
+        "similarity": 0.27
+      },
+      {
+        "chunkId": "0ea8f6d2-2561-4a54-aae2-aeebb54a33d2",
+        "conversationTitle": "Adding a new API endpoint (Priya & Sam)",
+        "snippet": "Priya: Hey Sam, you wanted to pair on adding your first API endpoint? I have 20 minutes now.\nSam: Perfect timing. I need to add an endpoint that returns a customer's billing history.\nPriya: Okay, so our backend is the api-server repo, Expre…",
+        "similarity": 0.24
+      }
+    ]
+  },
+  "what should i do when a deploy breaks production": {
+    "question": "What should I do when a deploy breaks production?",
+    "answer": "When a deploy breaks production, you can roll back in one click via ArgoCD — open the app, pick the previous revision, and hit sync (takes under a minute). The critical exception is database migrations: if the bad deploy included a migration, do NOT roll back yourself — ping #platform immediately, since rolling back code that depends on a reverted migration can corrupt data (Source 1).\n\nIf the breakage rises to an incident, note that the first responder becomes incident commander, and you'd assign a severity and follow the incident process accordingly (Source 4). The full deploy runbook is pinned in #deploys (Source 1).",
+    "confidence": 63,
+    "citations": [
+      {
+        "chunkId": "797856be-0f7e-4b7f-b8d8-bd7e9b070621",
+        "conversationTitle": "How deployments work (Maya & Tom)",
+        "snippet": "Tom: What happens if a deploy breaks something?\nMaya: Rollback is one click in ArgoCD — open the app, pick the previous revision, hit sync. Takes under a minute. The big exception is database migrations. If a migration went out with the bad…",
+        "similarity": 0.63
+      },
+      {
+        "chunkId": "0f1185b6-23ea-4f4b-9904-b24f42196c96",
+        "conversationTitle": "How deployments work (Maya & Tom)",
+        "snippet": "Maya: Hey Tom, welcome to the team! Since you asked about deployments in standup, let me walk you through it.\nTom: Thanks Maya, yeah I'm still fuzzy on how code actually gets to production here.\nMaya: So everything starts with a PR into mai…",
+        "similarity": 0.51
+      },
+      {
+        "chunkId": "52029980-9e8a-410e-b335-761cfa400e01",
+        "conversationTitle": "Incident response process (Ravi & Jess)",
+        "snippet": "Jess: What happens after the incident is resolved?\nRavi: Postmortem within five working days for Sev1 and Sev2. There's a template in Notion — timeline, root cause, contributing factors, action items. Blameless, always. The review meeting i…",
+        "similarity": 0.34
+      },
+      {
+        "chunkId": "6c426614-b128-4f45-92ef-93bec67bc072",
+        "conversationTitle": "Incident response process (Ravi & Jess)",
+        "snippet": "Ravi: Quick onboarding session on incidents, since you're joining the on-call rotation next month. Ready?\nJess: Yes — slightly nervous about this one honestly.\nRavi: Everyone is at first. So, incidents start in one of two ways: a PagerDuty …",
+        "similarity": 0.32
+      }
+    ]
+  },
+  "how does the incident process work": {
+    "question": "How does the incident process work?",
+    "answer": "The incident process works as follows:\n\n**Starting an incident:** Incidents begin either when a PagerDuty alert fires or when someone reports an issue in #incidents. The first responder becomes the incident commander by default until someone takes over. Typing `/incident new` makes the bot create a dedicated channel (e.g., #inc-2024-031) (Source 1).\n\n**Incident commander role:** Their job is to coordinate, not fix — keeping the timeline in the channel, pulling in the right people, and making the severity call (Source 1).\n\n**Severities:**\n- **Sev1** — customer-facing outage or data loss: page the team lead immediately at any hour, with status page updates every 30 minutes.\n- **Sev2** — degraded service with a workaround: handle within business hours escalation.\n- **Sev3** — minor: track in the channel and fix within a week (Source 1).\n\n**Status page:** The incident commander (or a delegate) updates statuspage.io; the login is in the 1Password incident vault. Write plainly — what's broken, what you're doing, and when the next update comes (Source 1).\n\n**After resolution:** Sev1 and Sev2 require a blameless postmortem within five working days using the Notion template (timeline, root cause, contributing factors, action items). The review meeting is Thursdays at 2pm, with action items tracked in Jira under the incident label. Sev3s just need a short writeup and a Jira ticket if a fix is needed — no meeting (Source 2).\n\n**If you're stuck:** Escalate without hesitation — page the secondary, then the team lead. The rule is nobody debugs alone at 3am, and escalating early is praised (Source 2). The full runbook is in Notion under Engineering > Incident Response (Source 2).",
+    "confidence": 56,
+    "citations": [
+      {
+        "chunkId": "6c426614-b128-4f45-92ef-93bec67bc072",
+        "conversationTitle": "Incident response process (Ravi & Jess)",
+        "snippet": "Ravi: Quick onboarding session on incidents, since you're joining the on-call rotation next month. Ready?\nJess: Yes — slightly nervous about this one honestly.\nRavi: Everyone is at first. So, incidents start in one of two ways: a PagerDuty …",
+        "similarity": 0.56
+      },
+      {
+        "chunkId": "52029980-9e8a-410e-b335-761cfa400e01",
+        "conversationTitle": "Incident response process (Ravi & Jess)",
+        "snippet": "Jess: What happens after the incident is resolved?\nRavi: Postmortem within five working days for Sev1 and Sev2. There's a template in Notion — timeline, root cause, contributing factors, action items. Blameless, always. The review meeting i…",
+        "similarity": 0.53
+      },
+      {
+        "chunkId": "0f1185b6-23ea-4f4b-9904-b24f42196c96",
+        "conversationTitle": "How deployments work (Maya & Tom)",
+        "snippet": "Maya: Hey Tom, welcome to the team! Since you asked about deployments in standup, let me walk you through it.\nTom: Thanks Maya, yeah I'm still fuzzy on how code actually gets to production here.\nMaya: So everything starts with a PR into mai…",
+        "similarity": 0.28
+      },
+      {
+        "chunkId": "797856be-0f7e-4b7f-b8d8-bd7e9b070621",
+        "conversationTitle": "How deployments work (Maya & Tom)",
+        "snippet": "Tom: What happens if a deploy breaks something?\nMaya: Rollback is one click in ArgoCD — open the app, pick the previous revision, hit sync. Takes under a minute. The big exception is database migrations. If a migration went out with the bad…",
+        "similarity": 0.22
+      }
+    ]
+  }
+}
